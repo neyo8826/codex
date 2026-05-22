@@ -1137,7 +1137,11 @@ async fn plan_implementation_reads_approved_plan_file_in_fresh_session() -> Resu
     Box::pin(app.handle_event(
         &mut tui,
         &mut server,
-        AppEvent::ImplementPlanInFreshSession { plan: plan.clone() },
+        AppEvent::ImplementPlanInFreshSession {
+            plan: plan.clone(),
+            model_override: None,
+            reasoning_effort_override: None,
+        },
     ))
     .await?;
     let thread_id = app.chat_widget.thread_id().expect("fresh thread");
@@ -1258,7 +1262,13 @@ async fn plan_implementation_cancels_only_its_cloud_inventory_refresh() -> Resul
         }));
         let mut tui = crate::tui::test_support::make_test_tui()?;
         let (result, ()) = tokio::join!(
-            app.implement_plan_in_fresh_session(&mut tui, &mut server, "# Plan".into()),
+            app.implement_plan_in_fresh_session(
+                &mut tui,
+                &mut server,
+                "# Plan".into(),
+                /*model_override*/ None,
+                /*reasoning_effort_override*/ None,
+            ),
             async {
                 let request = commands.recv().await.expect("fresh session config request");
                 assert!(matches!(
@@ -1336,7 +1346,11 @@ async fn assert_plan_implementation_with_unavailable_attachment(
     crate::boxed_future!(app.handle_event(
         &mut tui,
         &mut server,
-        AppEvent::ImplementPlanInFreshSession { plan: plan.clone() },
+        AppEvent::ImplementPlanInFreshSession {
+            plan: plan.clone(),
+            model_override: None,
+            reasoning_effort_override: None,
+        },
     ))
     .await?;
 
